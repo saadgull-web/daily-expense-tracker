@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>روزانہ اخراجات اور منافع ٹریکر | Daily Expense & Profit Tracker</title>
+  <meta name="description" content="روزانہ مزدوری، پیٹرول، ہارڈویئر، گلاس اور کھانے کے الگ الگ اخراجات، سائیٹ کے حساب سے ٹریکنگ اور ماہانہ منافع کی رپورٹ" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="روزانہ کھاتہ" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #dde3ea;
+      --card-border: #ebeff4;
+      --fg: #0f172a;
+      --muted: #556377;
+      --primary: #0f766e;
+      --primary-hover: #0d645d;
+      --primary-fg: #ffffff;
+      --secondary: #eef3f6;
+      --secondary-fg: #1e293b;
+      --link: #0f766e;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #0f766e; /* Labour */
+      --chart-2: #d97706; /* Petrol */
+      --chart-3: #2563eb; /* Hardware */
+      --chart-4: #0891b2; /* Glass */
+      --chart-5: #ea580c; /* Food */
+      --chart-6: #64748b; /* Other */
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1117;
+      --card: #131c26;
+      --border: #243140;
+      --card-border: #1d2836;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-fg: #042f2e;
+      --secondary: #1b2735;
+      --secondary-fg: #e2e8f0;
+      --link: #2dd4bf;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #2dd4bf;
+      --chart-2: #fbbf24;
+      --chart-3: #60a5fa;
+      --chart-4: #22d3ee;
+      --chart-5: #fb923c;
+      --chart-6: #94a3b8;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 24px 24px 36px; gap: 20px; }
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .app-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 640px) {
+      .app-title { font-size: 1.5rem; }
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Controls & Buttons */
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .control-pill select {
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    select.select-input, input.text-input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+
+    select.select-input:focus, input.text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--primary); }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--primary); }
+
+    .btn-danger {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--link);
+      cursor: pointer;
+    }
+    .btn-link:hover { text-decoration: underline; }
+    .btn-link-danger { color: var(--error); }
+
+    /* Banner */
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-flush {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .grid-kpis {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 560px) { .grid-kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .grid-kpis { grid-template-columns: repeat(4, 1fr); } }
+
+    .grid-cats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .grid-cats { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 960px) { .grid-cats { grid-template-columns: repeat(6, 1fr); } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-form-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 520px) { .grid-form-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .stack-lg { display: flex; flex-direction: column; gap: 18px; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Typography helpers */
+    .section-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .kpi-value { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
+    .text-success { color: var(--success); }
+    .text-error { color: var(--error); }
+    .text-bold { font-weight: 700; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Category Pills & Dots */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .cat-pill-labour   { background: color-mix(in srgb, var(--chart-1) 14%, transparent); color: var(--chart-1); }
+    .cat-pill-petrol   { background: color-mix(in srgb, var(--chart-2) 14%, transparent); color: var(--chart-2); }
+    .cat-pill-hardware { background: color-mix(in srgb, var(--chart-3) 14%, transparent); color: var(--chart-3); }
+    .cat-pill-glass    { background: color-mix(in srgb, var(--chart-4) 14%, transparent); color: var(--chart-4); }
+    .cat-pill-food     { background: color-mix(in srgb, var(--chart-5) 14%, transparent); color: var(--chart-5); }
+    .cat-pill-other    { background: color-mix(in srgb, var(--chart-6) 14%, transparent); color: var(--chart-6); }
+
+    .cat-dot-labour   { background: var(--chart-1); }
+    .cat-dot-petrol   { background: var(--chart-2); }
+    .cat-dot-hardware { background: var(--chart-3); }
+    .cat-dot-glass    { background: var(--chart-4); }
+    .cat-dot-food     { background: var(--chart-5); }
+    .cat-dot-other    { background: var(--chart-6); }
+
+    .status-profit { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+    .status-loss   { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .status-warn   { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
+
+    /* Interactive Category Card */
+    .cat-card {
+      text-align: start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+    .cat-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    /* Progress bars */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--border) 65%, transparent);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: start; }
+    th {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      text-align: start;
+    }
+    td {
+      padding: 11px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .list-row:last-child { border-bottom: none; }
+
+    .site-mini-box {
+      padding: 12px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .filter-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    .filter-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    @media (min-width: 560px) { .filter-inputs { flex-direction: row; } }
+
+    .filter-pill-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-pill-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 560px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 560px) {
+      .modal-box { border-radius: 16px; padding: 20px; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 800; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--fg);
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .card, .card-flush { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div>
+        <h1 id="app-title" class="app-title"></h1>
+        <p id="app-subtitle" class="app-subtitle"></p>
+      </div>
+
+      <div class="header-actions no-print">
+        <!-- Install to Home Screen (shows automatically on supported Android Chrome) -->
+        <button id="btn-install-pwa" type="button" class="btn btn-primary hidden"></button>
+
+        <!-- Month Selector -->
+        <div class="control-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--muted);"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <select id="month-select" aria-label="Month"></select>
+        </div>
+
+        <!-- Currency Selector -->
+        <select id="currency-select" aria-label="Currency" class="select-input">
+          <option value="AED">AED (درہم)</option>
+          <option value="PKR">PKR (روپے)</option>
+          <option value="INR">INR (₹)</option>
+          <option value="SAR">SAR (ریال)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" type="button" class="btn btn-outline" aria-label="Toggle theme"></button>
+
+        <!-- Language Toggle -->
+        <button id="lang-toggle" type="button" class="btn btn-secondary"></button>
+
+        <!-- Add Expense -->
+        <button id="btn-add-expense" type="button" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="lbl-add-expense"></span>
+        </button>
+
+        <!-- Add Income -->
+        <button id="btn-add-income" type="button" class="btn btn-outline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--success);"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span id="lbl-add-income"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Data Notice -->
+    <div id="demo-banner" class="banner hidden no-print">
+      <span id="demo-banner-text"></span>
+      <div class="row-wrap">
+        <button id="btn-clear-demo" type="button" class="btn btn-outline btn-sm" style="color: var(--error);"></button>
+        <button id="btn-dismiss-banner" type="button" class="btn-link" style="color: var(--muted);">✕</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar no-print" role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="overview" aria-selected="true" class="tab-btn"></button>
+      <button role="tab" data-tab="expenses" aria-selected="false" class="tab-btn"></button>
+      <button role="tab" data-tab="sites" aria-selected="false" class="tab-btn"></button>
+      <button role="tab" data-tab="income" aria-selected="false" class="tab-btn"></button>
+      <button role="tab" data-tab="report" aria-selected="false" class="tab-btn"></button>
+    </nav>
+
+    <!-- Dynamic Main Content -->
+    <main id="main-content" class="stack-lg"></main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close" type="button" aria-label="Close" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'daily_work_expense_tracker_v1';
+
+      const CATEGORIES = [
+        { id: 'labour',   ur: 'مزدوری / لیبر',    en: 'Labour / Wages',   chartVar: '--chart-1', pillClass: 'cat-pill-labour',   dotClass: 'cat-dot-labour' },
+        { id: 'petrol',   ur: 'پیٹرول / گاڑی',    en: 'Petrol / Vehicle', chartVar: '--chart-2', pillClass: 'cat-pill-petrol',   dotClass: 'cat-dot-petrol' },
+        { id: 'hardware', ur: 'ہارڈویئر',          en: 'Hardware',         chartVar: '--chart-3', pillClass: 'cat-pill-hardware', dotClass: 'cat-dot-hardware' },
+        { id: 'glass',    ur: 'شیشہ / گلاس',      en: 'Glass',            chartVar: '--chart-4', pillClass: 'cat-pill-glass',    dotClass: 'cat-dot-glass' },
+        { id: 'food',     ur: 'کھانا / چائے',     en: 'Food / Meals',     chartVar: '--chart-5', pillClass: 'cat-pill-food',     dotClass: 'cat-dot-food' },
+        { id: 'other',    ur: 'دیگر اخراجات',     en: 'Other',            chartVar: '--chart-6', pillClass: 'cat-pill-other',    dotClass: 'cat-dot-other' }
+      ];
+
+      const MONTH_NAMES = {
+        ur: ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'],
+        en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+      };
+
+      const I18N = {
+        ur: {
+          title: 'روزانہ اخراجات اور منافع ٹریکر',
+          subtitle: 'مزدوری، پیٹرول، ہارڈویئر، گلاس اور کھانے کا الگ الگ کھاتہ — سائیٹ اور ماہانہ منافع کے ساتھ',
+          langBtn: 'English',
+          installBtn: 'ہوم اسکرین پر انسٹال کریں',
+          addExpense: 'نیا خرچ',
+          addIncome: 'آمدن / پیمنٹ',
+          allMonths: 'تمام مہینے',
+          demoBanner: 'اس وقت آپ کو سمجھانے کے لیے نمونہ ڈیٹا (دسمبر اور نومبر) شامل ہے — آپ کسی بھی وقت صاف کر کے اپنا اصلی حساب شروع کر سکتے ہیں۔',
+          clearDemo: 'نمونہ ڈیٹا صاف کریں',
+          tabs: {
+            overview: 'خلاصہ (ڈیش بورڈ)',
+            expenses: 'روزانہ اخراجات',
+            sites: 'سائیٹس اور کام',
+            income: 'آمدن / پیمنٹس',
+            report: 'ماہانہ رپورٹ اور منافع'
+          },
+          kpiIncome: 'کل آمدن',
+          kpiExpense: 'کل اخراجات',
+          kpiProfit: 'خالص منافع / نقصان',
+          kpiTopSpend: 'سب سے زیادہ خرچ',
+          margin: 'منافع کی شرح',
+          topCatLabel: 'کیٹیگری',
+          topSiteLabel: 'سائیٹ / کام',
+          noneYet: 'کوئی اندراج نہیں',
+          catSectionTitle: 'الگ الگ کیٹیگری کے اخراجات',
+          catSectionHint: 'کسی بھی کیٹیگری پر کلک کریں اور صرف اس کے اخراجات دیکھیں',
+          entries: 'اندراجات',
+          siteCompareTitle: 'کس کام / سائیٹ پر سب سے زیادہ خرچ ہوا؟',
+          placeCompareTitle: 'کس جگہ / علاقے میں سب سے زیادہ خرچ ہوا؟',
+          highestCostBadge: 'سب سے زیادہ خرچ',
+          mostProfitBadge: 'سب سے زیادہ منافع',
+          expenseShort: 'خرچ',
+          incomeShort: 'آمدن',
+          profitShort: 'منافع',
+          lossShort: 'نقصان',
+          allCategories: 'تمام کیٹیگریز',
+          allSites: 'تمام سائیٹس',
+          searchPlaceholder: 'تفصیل، مزدور کا نام یا جگہ تلاش کریں...',
+          date: 'تاریخ',
+          category: 'کیٹیگری',
+          site: 'سائیٹ / کام',
+          location: 'جگہ / علاقہ',
+          amount: 'رقم',
+          note: 'تفصیل / مزدور کا نام',
+          actions: 'عمل',
+          edit: 'ترمیم',
+          del: 'حذف',
+          save: 'محفوظ کریں',
+          cancel: 'منسوخ',
+          confirmTitle: 'تصدیق کریں',
+          addNewSite: 'نئی سائیٹ / کام شامل کریں',
+          siteName: 'سائیٹ / کام کا نام',
+          siteLocation: 'جگہ / علاقہ (مثلاً دبئی مرینا، شارجہ)',
+          contractAmount: 'طے شدہ ریٹ / کل بل (اختیاری)',
+          siteStatus: 'اسٹیٹس',
+          statusActive: 'جاری کام',
+          statusCompleted: 'مکمل',
+          received: 'وصول شدہ',
+          contract: 'طے شدہ بل',
+          addExpenseForSite: 'اس سائیٹ کا خرچ لکھیں',
+          addIncomeForSite: 'اس سائیٹ کی پیمنٹ لکھیں',
+          noExpensesMatch: 'اس مہینے یا فلٹر میں کوئی خرچ موجود نہیں۔ نیا خرچ شامل کرنے کے لیے اوپر بٹن دبائیں۔',
+          noIncomeMatch: 'اس مہینے میں کوئی آمدن / پیمنٹ درج نہیں ہے۔',
+          noSites: 'ابھی کوئی سائیٹ / کام شامل نہیں ہے۔',
+          generalSite: 'جنرل / آفس / متفرق',
+          reportTitle: 'ماہانہ مالی رپورٹ (A to Z)',
+          exportCsv: 'Excel / CSV ڈاؤن لوڈ',
+          printReport: 'پرنٹ / PDF',
+          backupJson: 'بیک اپ (JSON)',
+          restoreJson: 'ریسٹور',
+          trendTitle: 'مہینوں کا موازنہ (آمدن بمقابلہ اخراجات)',
+          catBreakdownTitle: 'کیٹیگری کے مطابق مکمل تفصیل',
+          sitePnlTitle: 'سائیٹ اور کام کے مطابق نفع و نقصان',
+          share: 'حصہ',
+          modalAddExpense: 'نیا روزانہ خرچ شامل کریں',
+          modalEditExpense: 'خرچ میں ترمیم کریں',
+          modalAddIncome: 'نئی آمدن / پیمنٹ درج کریں',
+          modalEditIncome: 'آمدن میں ترمیم کریں',
+          modalAddSite: 'نئی سائیٹ / کام شامل کریں',
+          modalEditSite: 'سائیٹ میں ترمیم کریں',
+          workerHint: 'مثلاً: کامران مزدور (2 دن)، دوپہر کا کھانا، 12mm ٹمپرڈ گلاس، 40 لیٹر پیٹرول',
+          incomeNoteHint: 'مثلاً: ایڈوانس پیمنٹ، پہلی قسط، فائنل بل وصولی',
+          paymentMethod: 'طریقہ ادائیگی',
+          payCash: 'نقد (Cash)',
+          payBank: 'بینک ٹرانسفر',
+          payCheque: 'چیک',
+          toastSaved: 'محفوظ کر لیا گیا!',
+          toastDeleted: 'حذف کر دیا گیا۔',
+          toastCleared: 'تمام نمونہ ڈیٹا صاف کر دیا گیا — اب آپ اپنا حساب لکھ سکتے ہیں۔',
+          toastRestored: 'ڈیٹا کامیابی سے ریسٹور ہو گیا!',
+          toastInvalidFile: 'درست بیک اپ فائل منتخب کریں۔',
+          confirmClear: 'کیا آپ واقعی سارا موجودہ ڈیٹا صاف کرنا چاہتے ہیں؟',
+          confirmDeleteSite: 'اس سائیٹ کو حذف کریں؟ (اس سے جڑے اخراجات "جنرل" میں رہیں گے)',
+          filteredTotal: 'منتخب شدہ کل',
+          categoryChartTitle: 'کیٹیگری کے مطابق اخراجات کا گراف',
+          dailySummaryTitle: 'حالیہ روزانہ اندراجات',
+          viewAll: 'سب دیکھیں'
+        },
+        en: {
+          title: 'Daily Expense & Profit Tracker',
+          subtitle: 'Separate Labour, Petrol, Hardware, Glass & Food tracking with Site & Monthly Profit Reports',
+          langBtn: 'اُردو',
+          installBtn: 'Install App',
+          addExpense: 'Add Expense',
+          addIncome: 'Add Income',
+          allMonths: 'All Months',
+          demoBanner: 'Sample data (Dec & Nov) is loaded so you can explore the reports. Clear it anytime to start your own ledger.',
+          clearDemo: 'Clear Demo Data',
+          tabs: {
+            overview: 'Overview',
+            expenses: 'Daily Expenses',
+            sites: 'Sites & Jobs',
+            income: 'Income / Payments',
+            report: 'Monthly Report & Profit'
+          },
+          kpiIncome: 'Total Income',
+          kpiExpense: 'Total Expenses',
+          kpiProfit: 'Net Profit / Loss',
+          kpiTopSpend: 'Highest Spend',
+          margin: 'Profit Margin',
+          topCatLabel: 'Category',
+          topSiteLabel: 'Site / Job',
+          noneYet: 'No entries yet',
+          catSectionTitle: 'Separate Category Breakdown',
+          catSectionHint: 'Click any category card to view only its expenses',
+          entries: 'entries',
+          siteCompareTitle: 'Which Job / Site Cost the Most?',
+          placeCompareTitle: 'Which Location / Place Cost the Most?',
+          highestCostBadge: 'Highest Cost',
+          mostProfitBadge: 'Most Profitable',
+          expenseShort: 'Expense',
+          incomeShort: 'Income',
+          profitShort: 'Profit',
+          lossShort: 'Loss',
+          allCategories: 'All Categories',
+          allSites: 'All Sites',
+          searchPlaceholder: 'Search notes, worker name, or location...',
+          date: 'Date',
+          category: 'Category',
+          site: 'Site / Job',
+          location: 'Location',
+          amount: 'Amount',
+          note: 'Details / Worker Name',
+          actions: 'Actions',
+          edit: 'Edit',
+          del: 'Delete',
+          save: 'Save',
+          cancel: 'Cancel',
+          confirmTitle: 'Please Confirm',
+          addNewSite: 'Add New Site / Job',
+          siteName: 'Site / Job Name',
+          siteLocation: 'Location / Area (e.g., Dubai Marina, Sharjah)',
+          contractAmount: 'Agreed Rate / Contract Value (Optional)',
+          siteStatus: 'Status',
+          statusActive: 'Active',
+          statusCompleted: 'Completed',
+          received: 'Received',
+          contract: 'Contract',
+          addExpenseForSite: 'Add Expense',
+          addIncomeForSite: 'Add Payment',
+          noExpensesMatch: 'No expenses found for this month or filter. Click "Add Expense" to log one.',
+          noIncomeMatch: 'No income or payments logged for this month.',
+          noSites: 'No sites or jobs added yet.',
+          generalSite: 'General / Misc',
+          reportTitle: 'Monthly Financial Report (A to Z)',
+          exportCsv: 'Download CSV / Excel',
+          printReport: 'Print / PDF',
+          backupJson: 'Backup JSON',
+          restoreJson: 'Restore',
+          trendTitle: 'Monthly Trend (Income vs Expenses)',
+          catBreakdownTitle: 'Complete Category Breakdown',
+          sitePnlTitle: 'Site & Job Profit / Loss Statement',
+          share: 'Share',
+          modalAddExpense: 'Add Daily Expense',
+          modalEditExpense: 'Edit Expense',
+          modalAddIncome: 'Add Income / Payment Received',
+          modalEditIncome: 'Edit Income',
+          modalAddSite: 'Add New Site / Job',
+          modalEditSite: 'Edit Site / Job',
+          workerHint: 'e.g., Kamran daily wage, lunch for 4 workers, 12mm tempered glass, 40L petrol',
+          incomeNoteHint: 'e.g., Advance payment, 2nd installment, final settlement',
+          paymentMethod: 'Payment Method',
+          payCash: 'Cash',
+          payBank: 'Bank Transfer',
+          payCheque: 'Cheque',
+          toastSaved: 'Saved successfully!',
+          toastDeleted: 'Deleted.',
+          toastCleared: 'Sample data cleared — ready for your real records.',
+          toastRestored: 'Data restored successfully!',
+          toastInvalidFile: 'Please select a valid backup JSON file.',
+          confirmClear: 'Clear all current data and start fresh?',
+          confirmDeleteSite: 'Delete this site? Linked expenses will move to General.',
+          filteredTotal: 'Filtered Total',
+          categoryChartTitle: 'Expense Comparison by Category',
+          dailySummaryTitle: 'Recent Daily Entries',
+          viewAll: 'View All'
+        }
+      };
+
+      function getSampleData() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        return {
+          lang: 'ur',
+          theme: prefersDark ? 'dark' : 'light',
+          currency: 'AED',
+          isDemo: true,
+          sites: [
+            { id: 's1', name: 'دبئی مرینا ولا — گلاس ورک', location: 'دبئی مرینا', contract: 18500, status: 'active' },
+            { id: 's2', name: 'شارجہ شاپ فرنٹ اور ڈور', location: 'شارجہ', contract: 12000, status: 'active' },
+            { id: 's3', name: 'بزنس بے آفس پارٹیشن', location: 'بزنس بے، دبئی', contract: 15000, status: 'completed' }
+          ],
+          expenses: [
+            { id: 'e1',  date: '2026-12-27', category: 'glass',    siteId: 's1', location: 'دبئی مرینا', amount: 3400, note: '12mm ٹمپرڈ شیشہ — مین فرنٹ پینل' },
+            { id: 'e2',  date: '2026-12-27', category: 'labour',   siteId: 's1', location: 'دبئی مرینا', amount: 900,  note: '3 مزدوروں کی یومیہ اجرت (بلال، عمران، زاہد)' },
+            { id: 'e3',  date: '2026-12-27', category: 'food',     siteId: 's1', location: 'دبئی مرینا', amount: 115,  note: 'دوپہر کا کھانا اور چائے (4 افراد)' },
+            { id: 'e4',  date: '2026-12-26', category: 'hardware', siteId: 's1', location: 'دبئی مرینا', amount: 1250, note: 'فلور اسپرنگ، ہینڈلز، سلیکون اور کلپس' },
+            { id: 'e5',  date: '2026-12-26', category: 'petrol',   siteId: 's1', location: 'دبئی مرینا', amount: 180,  note: 'پک اپ گاڑی پیٹرول + سالک' },
+            { id: 'e6',  date: '2026-12-24', category: 'glass',    siteId: 's2', location: 'شارجہ',     amount: 2150, note: '10mm کلیئر گلاس اور کٹنگ چارجز' },
+            { id: 'e7',  date: '2026-12-24', category: 'labour',   siteId: 's2', location: 'شارجہ',     amount: 650,  note: '2 مزدور + ہیلپر (شاپ فرنٹ فٹنگ)' },
+            { id: 'e8',  date: '2026-12-23', category: 'hardware', siteId: 's2', location: 'شارجہ',     amount: 780,  note: 'ایلومینیم چینل، پیچ اور لاک سیٹ' },
+            { id: 'e9',  date: '2026-12-23', category: 'food',     siteId: 's2', location: 'شارجہ',     amount: 85,   note: 'لیبر کا ناشتہ اور دوپہر کا کھانا' },
+            { id: 'e10', date: '2026-12-22', category: 'petrol',   siteId: 's2', location: 'شارجہ',     amount: 145,  note: 'شارجہ چکر — گاڑی کا پیٹرول' },
+            { id: 'e11', date: '2026-12-19', category: 'labour',   siteId: 's3', location: 'بزنس بے، دبئی', amount: 1100, note: 'آفس پارٹیشن فنشنگ — 3 دن کی مزدوری' },
+            { id: 'e12', date: '2026-12-18', category: 'hardware', siteId: 's3', location: 'بزنس بے، دبئی', amount: 640,  note: 'ڈور کلوزر اور ربڑ گیسکٹ' },
+            { id: 'e13', date: '2026-12-18', category: 'food',     siteId: 's3', location: 'بزنس بے، دبئی', amount: 95,   note: 'کھانا اور پانی بوتلیں' },
+            { id: 'e14', date: '2026-12-17', category: 'petrol',   siteId: 's3', location: 'بزنس بے، دبئی', amount: 120,  note: 'گاڑی پیٹرول' },
+            { id: 'e15', date: '2026-12-15', category: 'other',    siteId: 's1', location: 'دبئی مرینا', amount: 220,  note: 'سائیٹ پارکنگ اور میٹریل لوڈنگ' },
+            { id: 'e16', date: '2026-11-25', category: 'glass',    siteId: 's3', location: 'بزنس بے، دبئی', amount: 4200, note: 'آفس پارٹیشن گلاس آرڈر' },
+            { id: 'e17', date: '2026-11-22', category: 'labour',   siteId: 's3', location: 'بزنس بے، دبئی', amount: 1850, note: 'ہفتہ وار مزدوری ادائیگی' },
+            { id: 'e18', date: '2026-11-20', category: 'hardware', siteId: 's3', location: 'بزنس بے، دبئی', amount: 1120, note: 'فریم اور فٹنگ ہارڈویئر' },
+            { id: 'e19', date: '2026-11-18', category: 'petrol',   siteId: 's3', location: 'بزنس بے، دبئی', amount: 310,  note: 'گاڑی پیٹرول (نومبر)' },
+            { id: 'e20', date: '2026-11-15', category: 'food',     siteId: 's3', location: 'بزنس بے، دبئی', amount: 290,  note: 'لیبر کھانا اور چائے' }
+          ],
+          incomes: [
+            { id: 'i1', date: '2026-12-26', siteId: 's1', amount: 10000, method: 'bank', note: 'پہلی قسط وصول (دبئی مرینا ولا)' },
+            { id: 'i2', date: '2026-12-24', siteId: 's2', amount: 6500,  method: 'cash', note: 'ایڈوانس پیمنٹ (شارجہ شاپ فرنٹ)' },
+            { id: 'i3', date: '2026-12-20', siteId: 's3', amount: 5000,  method: 'bank', note: 'فائنل پیمنٹ (بزنس بے آفس)' },
+            { id: 'i4', date: '2026-11-28', siteId: 's3', amount: 10000, method: 'bank', note: 'ایڈوانس اور رننگ بل (بزنس بے)' }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.expenses) && Array.isArray(parsed.sites)) {
+              if (!parsed.theme) parsed.theme = 'light';
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Storage load failed:', err);
+        }
+        return getSampleData();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          console.warn('Storage save failed:', err);
+        }
+      }
+
+      let data = loadState();
+      let deferredInstallPrompt = null;
+
+      const ui = {
+        activeTab: 'overview',
+        selectedMonth: '',
+        filterCategory: 'all',
+        filterSite: 'all',
+        searchQuery: '',
+        bannerDismissed: false
+      };
+
+      function getAvailableMonths() {
+        const set = new Set();
+        const now = new Date();
+        set.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+        data.expenses.forEach(e => { if (e.date && e.date.length >= 7) set.add(e.date.slice(0, 7)); });
+        data.incomes.forEach(i => { if (i.date && i.date.length >= 7) set.add(i.date.slice(0, 7)); });
+        return Array.from(set).sort().reverse();
+      }
+
+      function detectDefaultMonth() {
+        const months = getAvailableMonths();
+        if (months.length > 0) return months[0];
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      ui.selectedMonth = detectDefaultMonth();
+
+      function t(key) { return I18N[data.lang][key] ?? key; }
+      function catObj(catId) { return CATEGORIES.find(x => x.id === catId) || CATEGORIES[CATEGORIES.length - 1]; }
+      function catLabel(catId) { const c = catObj(catId); return data.lang === 'ur' ? c.ur : c.en; }
+
+      function formatMonth(ym) {
+        if (ym === 'all') return t('allMonths');
+        const [y, m] = ym.split('-').map(Number);
+        if (!y || !m) return ym;
+        return `${MONTH_NAMES[data.lang][m - 1]} ${y}`;
+      }
+
+      function formatMoney(val) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        return `${num < 0 ? '-' : ''}${data.currency} ${abs}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function siteById(id) { return data.sites.find(s => s.id === id) || null; }
+      function siteName(id) { const s = siteById(id); return s ? s.name : t('generalSite'); }
+
+      function getMonthExpenses(ym = ui.selectedMonth) {
+        if (ym === 'all') return [...data.expenses].sort((a, b) => b.date.localeCompare(a.date));
+        return data.expenses.filter(e => e.date && e.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function getMonthIncomes(ym = ui.selectedMonth) {
+        if (ym === 'all') return [...data.incomes].sort((a, b) => b.date.localeCompare(a.date));
+        return data.incomes.filter(i => i.date && i.date.startsWith(ym)).sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function computeSummary(ym = ui.selectedMonth) {
+        const expenses = getMonthExpenses(ym);
+        const incomes = getMonthIncomes(ym);
+        const totalExpense = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const totalIncome = incomes.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const profit = totalIncome - totalExpense;
+        const margin = totalIncome > 0 ? Math.round((profit / totalIncome) * 100) : 0;
+
+        const byCat = CATEGORIES.map(c => {
+          const items = expenses.filter(e => e.category === c.id);
+          const total = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          return { ...c, count: items.length, total, pct: totalExpense > 0 ? Math.round((total / totalExpense) * 100) : 0 };
+        });
+        const topCat = [...byCat].sort((a, b) => b.total - a.total)[0];
+
+        const siteMap = new Map();
+        data.sites.forEach(s => {
+          siteMap.set(s.id, {
+            id: s.id, name: s.name, location: s.location, contract: Number(s.contract) || 0, status: s.status,
+            expense: 0, income: 0, count: 0,
+            byCat: Object.fromEntries(CATEGORIES.map(c => [c.id, 0]))
+          });
+        });
+
+        expenses.forEach(e => {
+          const key = e.siteId && siteMap.has(e.siteId) ? e.siteId : '__general';
+          if (!siteMap.has(key)) {
+            siteMap.set(key, {
+              id: '__general', name: t('generalSite'), location: e.location || '—', contract: 0, status: 'active',
+              expense: 0, income: 0, count: 0,
+              byCat: Object.fromEntries(CATEGORIES.map(c => [c.id, 0]))
+            });
+          }
+          const rec = siteMap.get(key);
+          const amt = Number(e.amount) || 0;
+          rec.expense += amt;
+          rec.count += 1;
+          rec.byCat[e.category] = (rec.byCat[e.category] || 0) + amt;
+        });
+
+        incomes.forEach(i => {
+          const key = i.siteId && siteMap.has(i.siteId) ? i.siteId : '__general';
+          if (!siteMap.has(key)) {
+            siteMap.set(key, {
+              id: '__general', name: t('generalSite'), location: '—', contract: 0, status: 'active',
+              expense: 0, income: 0, count: 0,
+              byCat: Object.fromEntries(CATEGORIES.map(c => [c.id, 0]))
+            });
+          }
+          siteMap.get(key).income += (Number(i.amount) || 0);
+        });
+
+        const bySite = Array.from(siteMap.values())
+          .map(s => ({ ...s, profit: s.income - s.expense, pct: totalExpense > 0 ? Math.round((s.expense / totalExpense) * 100) : 0 }))
+          .filter(s => s.expense > 0 || s.income > 0 || s.id !== '__general')
+          .sort((a, b) => b.expense - a.expense);
+
+        const topSite = bySite.find(s => s.expense > 0) || null;
+
+        const placeMap = new Map();
+        expenses.forEach(e => {
+          const loc = (e.location || (siteById(e.siteId)?.location) || t('generalSite')).trim();
+          const cur = placeMap.get(loc) || { location: loc, total: 0, count: 0 };
+          cur.total += (Number(e.amount) || 0);
+          cur.count += 1;
+          placeMap.set(loc, cur);
+        });
+        const byPlace = Array.from(placeMap.values())
+          .map(p => ({ ...p, pct: totalExpense > 0 ? Math.round((p.total / totalExpense) * 100) : 0 }))
+          .sort((a, b) => b.total - a.total);
+
+        return { expenses, incomes, totalExpense, totalIncome, profit, margin, byCat, topCat, bySite, topSite, byPlace };
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function renderCategoryBars(byCat) {
+        const maxVal = Math.max(...byCat.map(c => c.total), 1);
+        return `<div class="stack-md">${byCat.map(c => {
+          const pct = Math.max(2, Math.round((c.total / maxVal) * 100));
+          return `
+            <div style="cursor:pointer;" data-jump-cat="${c.id}">
+              <div class="row-between" style="margin-bottom:5px; font-size:12.5px;">
+                <span class="row-wrap" style="font-weight:600;">
+                  <span class="dot ${c.dotClass}"></span>
+                  ${esc(catLabel(c.id))}
+                </span>
+                <span class="row-wrap">
+                  <span class="num text-bold">${esc(formatMoney(c.total))}</span>
+                  <span class="num muted">(${c.pct}%)</span>
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${c.total > 0 ? pct : 0}%; background:var(${c.chartVar});"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      }
+
+      function renderMonthlyTrendSvg() {
+        const months = getAvailableMonths().slice(0, 6).reverse();
+        if (months.length === 0) return `<p class="muted">${esc(t('noneYet'))}</p>`;
+
+        const stats = months.map(m => {
+          const s = computeSummary(m);
+          return { ym: m, label: formatMonth(m), income: s.totalIncome, expense: s.totalExpense, profit: s.profit };
+        });
+
+        const maxVal = Math.max(...stats.flatMap(s => [s.income, s.expense]), 100);
+        const w = Math.max(340, stats.length * 108);
+        const h = 210;
+        const padTop = 20, padBot = 46, padLeft = 14, padRight = 14;
+        const plotH = h - padTop - padBot;
+        const colW = (w - padLeft - padRight) / stats.length;
+
+        const bars = stats.map((s, idx) => {
+          const cx = padLeft + idx * colW + colW / 2;
+          const incH = Math.round((s.income / maxVal) * plotH);
+          const expH = Math.round((s.expense / maxVal) * plotH);
+          const barW = 22, gap = 6;
+          return `
+            <g>
+              <rect x="${cx - barW - gap / 2}" y="${padTop + plotH - incH}" width="${barW}" height="${Math.max(incH, 2)}" rx="4" fill="var(--success)" opacity="0.88">
+                <title>${esc(s.label)} — ${esc(t('incomeShort'))}: ${esc(formatMoney(s.income))}</title>
+              </rect>
+              <rect x="${cx + gap / 2}" y="${padTop + plotH - expH}" width="${barW}" height="${Math.max(expH, 2)}" rx="4" fill="var(--chart-2)" opacity="0.9">
+                <title>${esc(s.label)} — ${esc(t('expenseShort'))}: ${esc(formatMoney(s.expense))}</title>
+              </rect>
+              <text x="${cx}" y="${h - 24}" text-anchor="middle" fill="var(--muted)" font-size="12">${esc(s.label)}</text>
+              <text x="${cx}" y="${h - 8}" text-anchor="middle" fill="${s.profit >= 0 ? 'var(--success)' : 'var(--error)'}" font-size="12" font-weight="700">${esc((s.profit >= 0 ? '+' : '') + Math.round(s.profit).toLocaleString('en-US'))}</text>
+            </g>
+          `;
+        }).join('');
+
+        return `
+          <div class="table-wrap">
+            <svg viewBox="0 0 ${w} ${h}" style="width:100%; min-width:300px; height:210px;" role="img" aria-label="${esc(t('trendTitle'))}">
+              <line x1="${padLeft}" y1="${padTop + plotH}" x2="${w - padRight}" y2="${padTop + plotH}" stroke="var(--border)" stroke-width="1"/>
+              ${bars}
+            </svg>
+          </div>
+          <div class="row-wrap muted" style="gap:14px;">
+            <span class="row-wrap" style="gap:6px;"><span class="dot" style="background:var(--success);"></span>${esc(t('incomeShort'))}</span>
+            <span class="row-wrap" style="gap:6px;"><span class="dot" style="background:var(--chart-2);"></span>${esc(t('expenseShort'))}</span>
+            <span>(${esc(t('profitShort'))} ${data.currency})</span>
+          </div>
+        `;
+      }
+
+      function renderOverview(sum) {
+        const profitClass = sum.profit >= 0 ? 'text-success' : 'text-error';
+        const profitBadgeClass = sum.profit >= 0 ? 'status-profit' : 'status-loss';
+
+        const catCards = sum.byCat.map(c => `
+          <button type="button" data-jump-cat="${c.id}" class="cat-card">
+            <div class="row-between" style="width:100%;">
+              <span class="pill ${c.pillClass}">${esc(catLabel(c.id))}</span>
+              <span class="num muted">${c.pct}%</span>
+            </div>
+            <div class="num" style="font-size:17px; font-weight:800;">${esc(formatMoney(c.total))}</div>
+            <div class="muted">${c.count} ${esc(t('entries'))}</div>
+          </button>
+        `).join('');
+
+        const siteRows = sum.bySite.length === 0
+          ? `<p class="muted">${esc(t('noneYet'))}</p>`
+          : sum.bySite.map((s, idx) => {
+              const isTop = idx === 0 && s.expense > 0;
+              return `
+                <div class="site-mini-box">
+                  <div class="row-between" style="align-items:flex-start;">
+                    <div style="min-width:0;">
+                      <div class="row-wrap">
+                        <span class="text-bold">${esc(s.name)}</span>
+                        ${isTop ? `<span class="pill status-warn">${esc(t('highestCostBadge'))}</span>` : ''}
+                      </div>
+                      <div class="muted" style="margin-top:2px;">${esc(s.location)} • ${s.count} ${esc(t('entries'))}</div>
+                    </div>
+                    <div style="text-align:end;">
+                      <div class="num text-bold">${esc(formatMoney(s.expense))}</div>
+                      <div style="font-size:12px;" class="${s.profit >= 0 ? 'text-success' : 'text-error'}">
+                        ${esc(s.profit >= 0 ? t('profitShort') : t('lossShort'))}: <span class="num text-bold">${esc(formatMoney(s.profit))}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width:${s.pct}%; background:${isTop ? 'var(--warning)' : 'var(--primary)'};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        const placeRows = sum.byPlace.length === 0
+          ? `<p class="muted">${esc(t('noneYet'))}</p>`
+          : sum.byPlace.map((p, idx) => `
+              <div>
+                <div class="row-between" style="margin-bottom:5px;">
+                  <span class="row-wrap" style="font-weight:600;">
+                    <span>${esc(p.location)}</span>
+                    ${idx === 0 ? `<span class="pill status-warn">${esc(t('highestCostBadge'))}</span>` : ''}
+                  </span>
+                  <span>
+                    <span class="num text-bold">${esc(formatMoney(p.total))}</span>
+                    <span class="num muted">(${p.pct}%)</span>
+                  </span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${p.pct}%; background:var(--chart-3);"></div>
+                </div>
+              </div>
+            `).join('');
+
+        const recentRows = sum.expenses.slice(0, 6).map(e => {
+          const c = catObj(e.category);
+          return `
+            <div class="list-row">
+              <div style="min-width:0;">
+                <div class="row-wrap">
+                  <span class="pill ${c.pillClass}">${esc(catLabel(e.category))}</span>
+                  <span class="text-bold truncate">${esc(e.note || siteName(e.siteId))}</span>
+                </div>
+                <div class="muted" style="margin-top:2px;">${esc(e.date)} • ${esc(siteName(e.siteId))} (${esc(e.location || '—')})</div>
+              </div>
+              <div class="num text-bold" style="flex-shrink:0;">${esc(formatMoney(e.amount))}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="grid-kpis">
+            <div class="card stack-sm">
+              <div class="muted">${esc(t('kpiIncome'))} (${esc(formatMonth(ui.selectedMonth))})</div>
+              <div class="num kpi-value text-success">${esc(formatMoney(sum.totalIncome))}</div>
+              <div class="muted">${sum.incomes.length} ${esc(t('entries'))}</div>
+            </div>
+            <div class="card stack-sm">
+              <div class="muted">${esc(t('kpiExpense'))}</div>
+              <div class="num kpi-value">${esc(formatMoney(sum.totalExpense))}</div>
+              <div class="muted">${sum.expenses.length} ${esc(t('entries'))}</div>
+            </div>
+            <div class="card stack-sm">
+              <div class="muted">${esc(t('kpiProfit'))}</div>
+              <div class="num kpi-value ${profitClass}">${esc(formatMoney(sum.profit))}</div>
+              <div><span class="pill ${profitBadgeClass}"><span class="num">${sum.margin}%</span> ${esc(t('margin'))}</span></div>
+            </div>
+            <div class="card stack-sm">
+              <div class="muted">${esc(t('kpiTopSpend'))}</div>
+              <div style="font-size:13px;"><span class="muted">${esc(t('topCatLabel'))}:</span> <strong>${sum.topCat && sum.topCat.total > 0 ? esc(catLabel(sum.topCat.id)) : esc(t('noneYet'))}</strong></div>
+              <div style="font-size:13px;" class="truncate"><span class="muted">${esc(t('topSiteLabel'))}:</span> <strong>${sum.topSite ? esc(sum.topSite.name) : esc(t('noneYet'))}</strong></div>
+            </div>
+          </section>
+
+          <section class="stack-sm">
+            <div class="row-between">
+              <h2 class="section-title">${esc(t('catSectionTitle'))}</h2>
+              <span class="muted">${esc(t('catSectionHint'))}</span>
+            </div>
+            <div class="grid-cats">${catCards}</div>
+          </section>
+
+          <section class="grid-2">
+            <div class="card stack-md">
+              <h2 class="section-title">${esc(t('siteCompareTitle'))}</h2>
+              <div class="stack-sm">${siteRows}</div>
+            </div>
+            <div class="stack-md">
+              <div class="card stack-md">
+                <h2 class="section-title">${esc(t('placeCompareTitle'))}</h2>
+                <div class="stack-md">${placeRows}</div>
+              </div>
+              <div class="card stack-md">
+                <h2 class="section-title">${esc(t('categoryChartTitle'))}</h2>
+                ${renderCategoryBars(sum.byCat)}
+              </div>
+            </div>
+          </section>
+
+          <section class="card stack-sm">
+            <div class="row-between">
+              <h2 class="section-title">${esc(t('dailySummaryTitle'))}</h2>
+              <button type="button" data-go-tab="expenses" class="btn-link">${esc(t('viewAll'))}</button>
+            </div>
+            ${recentRows || `<p class="muted">${esc(t('noExpensesMatch'))}</p>`}
+          </section>
+        `;
+      }
+
+      function renderExpensesTab(sum) {
+        const filtered = sum.expenses.filter(e => {
+          if (ui.filterCategory !== 'all' && e.category !== ui.filterCategory) return false;
+          if (ui.filterSite !== 'all') {
+            if (ui.filterSite === '__general' && e.siteId) return false;
+            if (ui.filterSite !== '__general' && e.siteId !== ui.filterSite) return false;
+          }
+          if (ui.searchQuery.trim()) {
+            const q = ui.searchQuery.trim().toLowerCase();
+            const hay = `${e.note || ''} ${e.location || ''} ${siteName(e.siteId)} ${catLabel(e.category)}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const filteredSum = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        const catPills = [
+          `<button type="button" data-filter-cat="all" class="filter-pill-btn ${ui.filterCategory === 'all' ? 'active' : ''}">${esc(t('allCategories'))} (${sum.expenses.length})</button>`,
+          ...sum.byCat.map(c => `
+            <button type="button" data-filter-cat="${c.id}" class="filter-pill-btn ${ui.filterCategory === c.id ? 'active' : ''}">
+              <span class="dot ${c.dotClass}"></span>
+              ${esc(catLabel(c.id))} (${c.count})
+            </button>
+          `)
+        ].join('');
+
+        const siteOptions = [
+          `<option value="all">${esc(t('allSites'))}</option>`,
+          ...data.sites.map(s => `<option value="${esc(s.id)}" ${ui.filterSite === s.id ? 'selected' : ''}>${esc(s.name)}</option>`),
+          `<option value="__general" ${ui.filterSite === '__general' ? 'selected' : ''}>${esc(t('generalSite'))}</option>`
+        ].join('');
+
+        const rows = filtered.map(e => {
+          const c = catObj(e.category);
+          return `
+            <tr>
+              <td class="num muted" style="white-space:nowrap;">${esc(e.date)}</td>
+              <td style="white-space:nowrap;"><span class="pill ${c.pillClass}">${esc(catLabel(e.category))}</span></td>
+              <td class="text-bold">${esc(siteName(e.siteId))}</td>
+              <td class="muted">${esc(e.location || '—')}</td>
+              <td>${esc(e.note || '—')}</td>
+              <td class="num text-bold" style="white-space:nowrap;">${esc(formatMoney(e.amount))}</td>
+              <td style="white-space:nowrap;" class="no-print">
+                <button type="button" data-edit-expense="${esc(e.id)}" class="btn-link">${esc(t('edit'))}</button>
+                <button type="button" data-del-expense="${esc(e.id)}" class="btn-link btn-link-danger">${esc(t('del'))}</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <section class="stack-md">
+            <div class="tabs-bar">${catPills}</div>
+
+            <div class="card filter-bar">
+              <div class="filter-inputs">
+                <input id="expense-search" type="search" class="text-input" style="flex:1;" value="${esc(ui.searchQuery)}" placeholder="${esc(t('searchPlaceholder'))}" />
+                <select id="expense-site-filter" class="select-input">${siteOptions}</select>
+              </div>
+              <div class="row-wrap" style="justify-content:space-between;">
+                <span class="muted">${esc(t('filteredTotal'))} (${filtered.length}):</span>
+                <span class="num text-bold" style="font-size:16px;">${esc(formatMoney(filteredSum))}</span>
+              </div>
+            </div>
+
+            <div class="card-flush">
+              ${filtered.length === 0
+                ? `<div style="padding:28px; text-align:center;" class="muted">${esc(t('noExpensesMatch'))}</div>`
+                : `<div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>${esc(t('date'))}</th>
+                          <th>${esc(t('category'))}</th>
+                          <th>${esc(t('site'))}</th>
+                          <th>${esc(t('location'))}</th>
+                          <th>${esc(t('note'))}</th>
+                          <th>${esc(t('amount'))}</th>
+                          <th class="no-print">${esc(t('actions'))}</th>
+                        </tr>
+                      </thead>
+                      <tbody>${rows}</tbody>
+                    </table>
+                  </div>`
+              }
+            </div>
+          </section>
+        `;
+      }
+
+      function renderSitesTab(sum) {
+        const cards = data.sites.length === 0
+          ? `<div class="card" style="text-align:center;" class="muted">${esc(t('noSites'))}</div>`
+          : `<div class="grid-2">${data.sites.map(site => {
+              const rec = sum.bySite.find(x => x.id === site.id) || {
+                expense: 0, income: 0, profit: 0, count: 0,
+                byCat: Object.fromEntries(CATEGORIES.map(c => [c.id, 0]))
+              };
+              const statusBadge = site.status === 'completed' ? 'status-profit' : 'status-warn';
+              const statusTxt = site.status === 'completed' ? t('statusCompleted') : t('statusActive');
+              const catMini = CATEGORIES.map(c => `
+                <div class="row-between" style="padding:5px 0; border-bottom:1px solid var(--card-border); font-size:12.5px;">
+                  <span class="row-wrap muted"><span class="dot ${c.dotClass}"></span>${esc(catLabel(c.id))}</span>
+                  <span class="num text-bold">${esc(formatMoney(rec.byCat[c.id] || 0))}</span>
+                </div>
+              `).join('');
+
+              return `
+                <article class="card stack-md" style="justify-content:space-between;">
+                  <div class="stack-md">
+                    <div class="row-between" style="align-items:flex-start;">
+                      <div>
+                        <div class="row-wrap">
+                          <h3 style="margin:0; font-size:15.5px; font-weight:800;">${esc(site.name)}</h3>
+                          <span class="pill ${statusBadge}">${esc(statusTxt)}</span>
+                        </div>
+                        <div class="muted" style="margin-top:3px;">${esc(site.location || '—')} ${site.contract > 0 ? `• ${esc(t('contract'))}: <span class="num">${esc(formatMoney(site.contract))}</span>` : ''}</div>
+                      </div>
+                      <div class="no-print">
+                        <button type="button" data-edit-site="${esc(site.id)}" class="btn-link">${esc(t('edit'))}</button>
+                        <button type="button" data-del-site="${esc(site.id)}" class="btn-link btn-link-danger">${esc(t('del'))}</button>
+                      </div>
+                    </div>
+
+                    <div class="grid-3-mini">
+                      <div>
+                        <div class="muted">${esc(t('received'))}</div>
+                        <div class="num text-bold text-success">${esc(formatMoney(rec.income))}</div>
+                      </div>
+                      <div>
+                        <div class="muted">${esc(t('expenseShort'))}</div>
+                        <div class="num text-bold">${esc(formatMoney(rec.expense))}</div>
+                      </div>
+                      <div>
+                        <div class="muted">${esc(rec.profit >= 0 ? t('profitShort') : t('lossShort'))}</div>
+                        <div class="num text-bold ${rec.profit >= 0 ? 'text-success' : 'text-error'}">${esc(formatMoney(rec.profit))}</div>
+                      </div>
+                    </div>
+
+                    <div>${catMini}</div>
+                  </div>
+
+                  <div class="row-wrap no-print" style="padding-top:10px; border-top:1px solid var(--card-border);">
+                    <button type="button" data-site-add-exp="${esc(site.id)}" class="btn btn-primary btn-sm" style="flex:1;">+ ${esc(t('addExpenseForSite'))}</button>
+                    <button type="button" data-site-add-inc="${esc(site.id)}" class="btn btn-secondary btn-sm" style="flex:1;">+ ${esc(t('addIncomeForSite'))}</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}</div>`;
+
+        return `
+          <section class="stack-md">
+            <div class="row-between">
+              <h2 class="section-title">${esc(t('tabs').sites)} (${esc(formatMonth(ui.selectedMonth))})</h2>
+              <button id="btn-add-site" type="button" class="btn btn-primary">+ ${esc(t('addNewSite'))}</button>
+            </div>
+            ${cards}
+          </section>
+        `;
+      }
+
+      function renderIncomeTab(sum) {
+        const methodLabel = m => m === 'bank' ? t('payBank') : m === 'cheque' ? t('payCheque') : t('payCash');
+        const rows = sum.incomes.map(i => `
+          <tr>
+            <td class="num muted" style="white-space:nowrap;">${esc(i.date)}</td>
+            <td class="text-bold">${esc(siteName(i.siteId))}</td>
+            <td class="muted">${esc(methodLabel(i.method))}</td>
+            <td>${esc(i.note || '—')}</td>
+            <td class="num text-bold text-success" style="white-space:nowrap;">${esc(formatMoney(i.amount))}</td>
+            <td style="white-space:nowrap;" class="no-print">
+              <button type="button" data-edit-income="${esc(i.id)}" class="btn-link">${esc(t('edit'))}</button>
+              <button type="button" data-del-income="${esc(i.id)}" class="btn-link btn-link-danger">${esc(t('del'))}</button>
+            </td>
+          </tr>
+        `).join('');
+
+        return `
+          <section class="stack-md">
+            <div class="card row-between">
+              <div>
+                <div class="muted">${esc(t('kpiIncome'))} (${esc(formatMonth(ui.selectedMonth))})</div>
+                <div class="num kpi-value text-success">${esc(formatMoney(sum.totalIncome))}</div>
+              </div>
+              <button type="button" data-open-income class="btn btn-primary">+ ${esc(t('addIncome'))}</button>
+            </div>
+
+            <div class="card-flush">
+              ${sum.incomes.length === 0
+                ? `<div style="padding:28px; text-align:center;" class="muted">${esc(t('noIncomeMatch'))}</div>`
+                : `<div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>${esc(t('date'))}</th>
+                          <th>${esc(t('site'))}</th>
+                          <th>${esc(t('paymentMethod'))}</th>
+                          <th>${esc(t('note'))}</th>
+                          <th>${esc(t('amount'))}</th>
+                          <th class="no-print">${esc(t('actions'))}</th>
+                        </tr>
+                      </thead>
+                      <tbody>${rows}</tbody>
+                    </table>
+                  </div>`
+              }
+            </div>
+          </section>
+        `;
+      }
+
+      function renderReportTab(sum) {
+        const bestProfitSite = [...sum.bySite].sort((a, b) => b.profit - a.profit)[0];
+
+        const catRows = sum.byCat.map(c => `
+          <tr>
+            <td><span class="row-wrap"><span class="dot ${c.dotClass}"></span><span class="text-bold">${esc(catLabel(c.id))}</span></span></td>
+            <td class="num muted">${c.count}</td>
+            <td class="num muted">${c.pct}%</td>
+            <td class="num text-bold">${esc(formatMoney(c.total))}</td>
+          </tr>
+        `).join('');
+
+        const sitePnlRows = sum.bySite.map((s, idx) => `
+          <tr>
+            <td class="text-bold">
+              ${esc(s.name)}
+              ${idx === 0 && s.expense > 0 ? `<span class="pill status-warn" style="margin-inline-start:6px;">${esc(t('highestCostBadge'))}</span>` : ''}
+              ${bestProfitSite && bestProfitSite.id === s.id && s.profit > 0 ? `<span class="pill status-profit" style="margin-inline-start:6px;">${esc(t('mostProfitBadge'))}</span>` : ''}
+            </td>
+            <td class="muted">${esc(s.location)}</td>
+            <td class="num text-success text-bold">${esc(formatMoney(s.income))}</td>
+            <td class="num text-bold">${esc(formatMoney(s.expense))}</td>
+            <td class="num text-bold ${s.profit >= 0 ? 'text-success' : 'text-error'}">${esc(formatMoney(s.profit))}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <section class="stack-md">
+            <div class="card row-between">
+              <div>
+                <h2 class="section-title">${esc(t('reportTitle'))} — ${esc(formatMonth(ui.selectedMonth))}</h2>
+                <p class="muted" style="margin:4px 0 0;">
+                  ${esc(t('kpiIncome'))}: <strong class="num text-success">${esc(formatMoney(sum.totalIncome))}</strong>
+                  • ${esc(t('kpiExpense'))}: <strong class="num" style="color:var(--fg);">${esc(formatMoney(sum.totalExpense))}</strong>
+                  • ${esc(t('kpiProfit'))}: <strong class="num ${sum.profit >= 0 ? 'text-success' : 'text-error'}">${esc(formatMoney(sum.profit))}</strong>
+                </p>
+              </div>
+              <div class="row-wrap no-print">
+                <button id="btn-export-csv" type="button" class="btn btn-primary btn-sm">${esc(t('exportCsv'))}</button>
+                <button id="btn-print" type="button" class="btn btn-secondary btn-sm">${esc(t('printReport'))}</button>
+                <button id="btn-backup-json" type="button" class="btn btn-outline btn-sm">${esc(t('backupJson'))}</button>
+                <label class="btn btn-outline btn-sm">
+                  ${esc(t('restoreJson'))}
+                  <input id="input-restore-json" type="file" accept="application/json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="card stack-sm">
+              <h3 class="section-title">${esc(t('trendTitle'))}</h3>
+              ${renderMonthlyTrendSvg()}
+            </div>
+
+            <div class="grid-2">
+              <div class="card-flush">
+                <div class="card-header">${esc(t('catBreakdownTitle'))}</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>${esc(t('category'))}</th>
+                        <th>${esc(t('entries'))}</th>
+                        <th>${esc(t('share'))}</th>
+                        <th>${esc(t('amount'))}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${catRows}
+                      <tr style="border-top:2px solid var(--border); font-weight:800;">
+                        <td>${esc(t('kpiExpense'))}</td>
+                        <td class="num">${sum.expenses.length}</td>
+                        <td class="num">100%</td>
+                        <td class="num">${esc(formatMoney(sum.totalExpense))}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card-flush">
+                <div class="card-header">${esc(t('placeCompareTitle'))}</div>
+                <div style="padding:16px;" class="stack-md">
+                  ${sum.byPlace.length === 0
+                    ? `<p class="muted">${esc(t('noneYet'))}</p>`
+                    : sum.byPlace.map(p => `
+                        <div>
+                          <div class="row-between" style="margin-bottom:5px;">
+                            <span class="text-bold">${esc(p.location)}</span>
+                            <span><span class="num text-bold">${esc(formatMoney(p.total))}</span> <span class="num muted">(${p.pct}%)</span></span>
+                          </div>
+                          <div class="bar-track">
+                            <div class="bar-fill" style="width:${p.pct}%; background:var(--chart-4);"></div>
+                          </div>
+                        </div>
+                      `).join('')
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="card-flush">
+              <div class="card-header">${esc(t('sitePnlTitle'))}</div>
+              ${sum.bySite.length === 0
+                ? `<div style="padding:18px;" class="muted">${esc(t('noneYet'))}</div>`
+                : `<div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>${esc(t('site'))}</th>
+                          <th>${esc(t('location'))}</th>
+                          <th>${esc(t('incomeShort'))}</th>
+                          <th>${esc(t('expenseShort'))}</th>
+                          <th>${esc(t('profitShort'))}</th>
+                        </tr>
+                      </thead>
+                      <tbody>${sitePnlRows}</tbody>
+                    </table>
+                  </div>`
+              }
+            </div>
+          </section>
+        `;
+      }
+
+      function render() {
+        document.documentElement.lang = data.lang;
+        document.documentElement.dir = data.lang === 'ur' ? 'rtl' : 'ltr';
+        document.documentElement.dataset.theme = data.theme === 'dark' ? 'dark' : 'light';
+
+        document.getElementById('app-title').textContent = t('title');
+        document.getElementById('app-subtitle').textContent = t('subtitle');
+        document.getElementById('lang-toggle').textContent = t('langBtn');
+        document.getElementById('theme-toggle').textContent = data.theme === 'dark' ? '☀️' : '🌙';
+        document.getElementById('lbl-add-expense').textContent = t('addExpense');
+        document.getElementById('lbl-add-income').textContent = t('addIncome');
+        document.getElementById('currency-select').value = data.currency;
+
+        const installBtn = document.getElementById('btn-install-pwa');
+        installBtn.textContent = '📲 ' + t('installBtn');
+        if (deferredInstallPrompt) installBtn.classList.remove('hidden');
+        else installBtn.classList.add('hidden');
+
+        const banner = document.getElementById('demo-banner');
+        if (data.isDemo && !ui.bannerDismissed) {
+          banner.classList.remove('hidden');
+          document.getElementById('demo-banner-text').textContent = t('demoBanner');
+          document.getElementById('btn-clear-demo').textContent = t('clearDemo');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        const monthSel = document.getElementById('month-select');
+        const months = getAvailableMonths();
+        monthSel.innerHTML = [
+          ...months.map(m => `<option value="${m}" ${ui.selectedMonth === m ? 'selected' : ''}>${esc(formatMonth(m))}</option>`),
+          `<option value="all" ${ui.selectedMonth === 'all' ? 'selected' : ''}>${esc(t('allMonths'))}</option>`
+        ].join('');
+
+        document.querySelectorAll('nav [role="tab"]').forEach(btn => {
+          const tab = btn.dataset.tab;
+          btn.textContent = t('tabs')[tab];
+          btn.setAttribute('aria-selected', ui.activeTab === tab ? 'true' : 'false');
+        });
+
+        const sum = computeSummary(ui.selectedMonth);
+        const main = document.getElementById('main-content');
+        if (ui.activeTab === 'overview') main.innerHTML = renderOverview(sum);
+        else if (ui.activeTab === 'expenses') main.innerHTML = renderExpensesTab(sum);
+        else if (ui.activeTab === 'sites') main.innerHTML = renderSitesTab(sum);
+        else if (ui.activeTab === 'income') main.innerHTML = renderIncomeTab(sum);
+        else if (ui.activeTab === 'report') main.innerHTML = renderReportTab(sum);
+
+        bindDynamicEvents();
+      }
+
+      // Modals
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-overlay').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+      }
+
+      function openConfirmModal(message, onConfirm) {
+        openModal(t('confirmTitle'), `
+          <div class="stack-md">
+            <p style="margin:0; font-size:14px;">${esc(message)}</p>
+            <div class="row-wrap" style="justify-content:flex-end;">
+              <button type="button" id="confirm-cancel-btn" class="btn btn-outline">${esc(t('cancel'))}</button>
+              <button type="button" id="confirm-ok-btn" class="btn btn-danger">${esc(t('del'))}</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      function openExpenseModal(existingId = null, presetSiteId = null) {
+        const exp = existingId ? data.expenses.find(e => e.id === existingId) : null;
+        const defaultDate = exp ? exp.date : (ui.selectedMonth !== 'all' && !todayStr().startsWith(ui.selectedMonth) ? `${ui.selectedMonth}-01` : todayStr());
+        const selectedSiteId = exp ? (exp.siteId || '') : (presetSiteId || (data.sites[0]?.id || ''));
+        const defaultLoc = exp ? exp.location : (siteById(selectedSiteId)?.location || '');
+
+        const catOptions = CATEGORIES.map(c =>
+          `<option value="${c.id}" ${(exp?.category || (ui.filterCategory !== 'all' ? ui.filterCategory : 'labour')) === c.id ? 'selected' : ''}>${esc(catLabel(c.id))}</option>`
+        ).join('');
+
+        const siteOptions = [
+          ...data.sites.map(s => `<option value="${esc(s.id)}" ${selectedSiteId === s.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.location)})</option>`),
+          `<option value="" ${!selectedSiteId ? 'selected' : ''}>${esc(t('generalSite'))}</option>`
+        ].join('');
+
+        openModal(exp ? t('modalEditExpense') : t('modalAddExpense'), `
+          <form id="form-expense" class="stack-md">
+            <div class="grid-form-2">
+              <label class="field">${esc(t('category'))} *
+                <select name="category" required>${catOptions}</select>
+              </label>
+              <label class="field">${esc(t('amount'))} (${data.currency}) *
+                <input name="amount" type="number" step="0.01" min="0.01" required value="${exp ? exp.amount : ''}" placeholder="0" class="num" />
+              </label>
+            </div>
+            <div class="grid-form-2">
+              <label class="field">${esc(t('date'))} *
+                <input name="date" type="date" required value="${esc(defaultDate)}" />
+              </label>
+              <label class="field">${esc(t('site'))}
+                <select name="siteId" id="exp-site-select">${siteOptions}</select>
+              </label>
+            </div>
+            <label class="field">${esc(t('location'))}
+              <input name="location" id="exp-location-input" type="text" value="${esc(defaultLoc)}" placeholder="${esc(t('siteLocation'))}" />
+            </label>
+            <label class="field">${esc(t('note'))}
+              <input name="note" type="text" value="${esc(exp?.note || '')}" placeholder="${esc(t('workerHint'))}" />
+            </label>
+            <div class="row-wrap" style="justify-content:flex-end;">
+              <button type="button" id="modal-cancel-btn" class="btn btn-outline">${esc(t('cancel'))}</button>
+              <button type="submit" class="btn btn-primary">${esc(t('save'))}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('exp-site-select').addEventListener('change', ev => {
+          const s = siteById(ev.target.value);
+          if (s && s.location) document.getElementById('exp-location-input').value = s.location;
+        });
+
+        document.getElementById('form-expense').addEventListener('submit', ev => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const entry = {
+            id: exp ? exp.id : uid('e'),
+            date: fd.get('date'),
+            category: fd.get('category'),
+            siteId: fd.get('siteId') || '',
+            location: (fd.get('location') || '').trim(),
+            amount: parseFloat(fd.get('amount')) || 0,
+            note: (fd.get('note') || '').trim()
+          };
+          if (exp) {
+            const idx = data.expenses.findIndex(x => x.id === exp.id);
+            if (idx >= 0) data.expenses[idx] = entry;
+          } else {
+            data.expenses.unshift(entry);
+          }
+          if (ui.selectedMonth !== 'all' && entry.date && !entry.date.startsWith(ui.selectedMonth)) {
+            ui.selectedMonth = entry.date.slice(0, 7);
+          }
+          saveState();
+          closeModal();
+          render();
+          showToast(t('toastSaved'));
+        });
+      }
+
+      function openIncomeModal(existingId = null, presetSiteId = null) {
+        const inc = existingId ? data.incomes.find(i => i.id === existingId) : null;
+        const defaultDate = inc ? inc.date : (ui.selectedMonth !== 'all' && !todayStr().startsWith(ui.selectedMonth) ? `${ui.selectedMonth}-01` : todayStr());
+        const selectedSiteId = inc ? (inc.siteId || '') : (presetSiteId || (data.sites[0]?.id || ''));
+
+        const siteOptions = [
+          ...data.sites.map(s => `<option value="${esc(s.id)}" ${selectedSiteId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`),
+          `<option value="" ${!selectedSiteId ? 'selected' : ''}>${esc(t('generalSite'))}</option>`
+        ].join('');
+
+        openModal(inc ? t('modalEditIncome') : t('modalAddIncome'), `
+          <form id="form-income" class="stack-md">
+            <div class="grid-form-2">
+              <label class="field">${esc(t('amount'))} (${data.currency}) *
+                <input name="amount" type="number" step="0.01" min="0.01" required value="${inc ? inc.amount : ''}" placeholder="0" class="num" />
+              </label>
+              <label class="field">${esc(t('date'))} *
+                <input name="date" type="date" required value="${esc(defaultDate)}" />
+              </label>
+            </div>
+            <div class="grid-form-2">
+              <label class="field">${esc(t('site'))}
+                <select name="siteId">${siteOptions}</select>
+              </label>
+              <label class="field">${esc(t('paymentMethod'))}
+                <select name="method">
+                  <option value="cash" ${(inc?.method || 'cash') === 'cash' ? 'selected' : ''}>${esc(t('payCash'))}</option>
+                  <option value="bank" ${inc?.method === 'bank' ? 'selected' : ''}>${esc(t('payBank'))}</option>
+                  <option value="cheque" ${inc?.method === 'cheque' ? 'selected' : ''}>${esc(t('payCheque'))}</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">${esc(t('note'))}
+              <input name="note" type="text" value="${esc(inc?.note || '')}" placeholder="${esc(t('incomeNoteHint'))}" />
+            </label>
+            <div class="row-wrap" style="justify-content:flex-end;">
+              <button type="button" id="modal-cancel-btn" class="btn btn-outline">${esc(t('cancel'))}</button>
+              <button type="submit" class="btn btn-primary">${esc(t('save'))}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('form-income').addEventListener('submit', ev => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const entry = {
+            id: inc ? inc.id : uid('i'),
+            date: fd.get('date'),
+            siteId: fd.get('siteId') || '',
+            method: fd.get('method') || 'cash',
+            amount: parseFloat(fd.get('amount')) || 0,
+            note: (fd.get('note') || '').trim()
+          };
+          if (inc) {
+            const idx = data.incomes.findIndex(x => x.id === inc.id);
+            if (idx >= 0) data.incomes[idx] = entry;
+          } else {
+            data.incomes.unshift(entry);
+          }
+          if (ui.selectedMonth !== 'all' && entry.date && !entry.date.startsWith(ui.selectedMonth)) {
+            ui.selectedMonth = entry.date.slice(0, 7);
+          }
+          saveState();
+          closeModal();
+          render();
+          showToast(t('toastSaved'));
+        });
+      }
+
+      function openSiteModal(existingId = null) {
+        const site = existingId ? data.sites.find(s => s.id === existingId) : null;
+        openModal(site ? t('modalEditSite') : t('modalAddSite'), `
+          <form id="form-site" class="stack-md">
+            <label class="field">${esc(t('siteName'))} *
+              <input name="name" type="text" required value="${esc(site?.name || '')}" />
+            </label>
+            <label class="field">${esc(t('siteLocation'))} *
+              <input name="location" type="text" required value="${esc(site?.location || '')}" />
+            </label>
+            <div class="grid-form-2">
+              <label class="field">${esc(t('contractAmount'))} (${data.currency})
+                <input name="contract" type="number" step="0.01" min="0" value="${site ? site.contract : ''}" placeholder="0" class="num" />
+              </label>
+              <label class="field">${esc(t('siteStatus'))}
+                <select name="status">
+                  <option value="active" ${(site?.status || 'active') === 'active' ? 'selected' : ''}>${esc(t('statusActive'))}</option>
+                  <option value="completed" ${site?.status === 'completed' ? 'selected' : ''}>${esc(t('statusCompleted'))}</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-wrap" style="justify-content:flex-end;">
+              <button type="button" id="modal-cancel-btn" class="btn btn-outline">${esc(t('cancel'))}</button>
+              <button type="submit" class="btn btn-primary">${esc(t('save'))}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('form-site').addEventListener('submit', ev => {
+          ev.preventDefault();
+          const fd = new FormData(ev.target);
+          const entry = {
+            id: site ? site.id : uid('s'),
+            name: (fd.get('name') || '').trim(),
+            location: (fd.get('location') || '').trim(),
+            contract: parseFloat(fd.get('contract')) || 0,
+            status: fd.get('status') || 'active'
+          };
+          if (site) {
+            const idx = data.sites.findIndex(x => x.id === site.id);
+            if (idx >= 0) data.sites[idx] = entry;
+          } else {
+            data.sites.unshift(entry);
+          }
+          saveState();
+          closeModal();
+          render();
+          showToast(t('toastSaved'));
+        });
+      }
+
+      function exportCsv() {
+        const sum = computeSummary(ui.selectedMonth);
+        const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+          ['Type', 'Date', 'Category', 'Site / Job', 'Location', 'Note', `Amount (${data.currency})`].map(csvCell).join(',')
+        ];
+        sum.expenses.forEach(e => {
+          lines.push(['Expense', e.date, catLabel(e.category), siteName(e.siteId), e.location || '', e.note || '', e.amount].map(csvCell).join(','));
+        });
+        sum.incomes.forEach(i => {
+          lines.push(['Income', i.date, i.method, siteName(i.siteId), siteById(i.siteId)?.location || '', i.note || '', i.amount].map(csvCell).join(','));
+        });
+        lines.push('');
+        lines.push(['Summary', formatMonth(ui.selectedMonth), 'Total Income', sum.totalIncome, 'Total Expense', sum.totalExpense, `Net Profit: ${sum.profit}`].map(csvCell).join(','));
+
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `expense-report-${ui.selectedMonth}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function backupJson() {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `expense-tracker-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindDynamicEvents() {
+        document.querySelectorAll('[data-jump-cat]').forEach(el => {
+          el.addEventListener('click', () => {
+            ui.filterCategory = el.dataset.jumpCat;
+            ui.activeTab = 'expenses';
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-go-tab]').forEach(el => {
+          el.addEventListener('click', () => { ui.activeTab = el.dataset.goTab; render(); });
+        });
+
+        document.querySelectorAll('[data-filter-cat]').forEach(el => {
+          el.addEventListener('click', () => { ui.filterCategory = el.dataset.filterCat; render(); });
+        });
+
+        const searchEl = document.getElementById('expense-search');
+        if (searchEl) {
+          searchEl.addEventListener('input', ev => {
+            ui.searchQuery = ev.target.value;
+            const pos = ev.target.selectionStart;
+            render();
+            const nextInput = document.getElementById('expense-search');
+            if (nextInput) { nextInput.focus(); nextInput.setSelectionRange(pos, pos); }
+          });
+        }
+
+        const siteFilterEl = document.getElementById('expense-site-filter');
+        if (siteFilterEl) {
+          siteFilterEl.addEventListener('change', ev => { ui.filterSite = ev.target.value; render(); });
+        }
+
+        document.querySelectorAll('[data-edit-expense]').forEach(el => {
+          el.addEventListener('click', () => openExpenseModal(el.dataset.editExpense));
+        });
+        document.querySelectorAll('[data-del-expense]').forEach(el => {
+          el.addEventListener('click', () => {
+            data.expenses = data.expenses.filter(x => x.id !== el.dataset.delExpense);
+            saveState(); render(); showToast(t('toastDeleted'));
+          });
+        });
+
+        document.querySelectorAll('[data-edit-income]').forEach(el => {
+          el.addEventListener('click', () => openIncomeModal(el.dataset.editIncome));
+        });
+        document.querySelectorAll('[data-del-income]').forEach(el => {
+          el.addEventListener('click', () => {
+            data.incomes = data.incomes.filter(x => x.id !== el.dataset.delIncome);
+            saveState(); render(); showToast(t('toastDeleted'));
+          });
+        });
+        document.querySelectorAll('[data-open-income]').forEach(el => {
+          el.addEventListener('click', () => openIncomeModal());
+        });
+
+        const addSiteBtn = document.getElementById('btn-add-site');
+        if (addSiteBtn) addSiteBtn.addEventListener('click', () => openSiteModal());
+
+        document.querySelectorAll('[data-edit-site]').forEach(el => {
+          el.addEventListener('click', () => openSiteModal(el.dataset.editSite));
+        });
+        document.querySelectorAll('[data-del-site]').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.delSite;
+            openConfirmModal(t('confirmDeleteSite'), () => {
+              data.sites = data.sites.filter(s => s.id !== id);
+              data.expenses.forEach(e => { if (e.siteId === id) e.siteId = ''; });
+              data.incomes.forEach(i => { if (i.siteId === id) i.siteId = ''; });
+              saveState(); render(); showToast(t('toastDeleted'));
+            });
+          });
+        });
+        document.querySelectorAll('[data-site-add-exp]').forEach(el => {
+          el.addEventListener('click', () => openExpenseModal(null, el.dataset.siteAddExp));
+        });
+        document.querySelectorAll('[data-site-add-inc]').forEach(el => {
+          el.addEventListener('click', () => openIncomeModal(null, el.dataset.siteAddInc));
+        });
+
+        const csvBtn = document.getElementById('btn-export-csv');
+        if (csvBtn) csvBtn.addEventListener('click', exportCsv);
+        const printBtn = document.getElementById('btn-print');
+        if (printBtn) printBtn.addEventListener('click', () => window.print());
+        const backupBtn = document.getElementById('btn-backup-json');
+        if (backupBtn) backupBtn.addEventListener('click', backupJson);
+
+        const restoreInput = document.getElementById('input-restore-json');
+        if (restoreInput) {
+          restoreInput.addEventListener('change', ev => {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(reader.result);
+                if (parsed && Array.isArray(parsed.expenses) && Array.isArray(parsed.sites)) {
+                  data = {
+                    lang: parsed.lang || data.lang,
+                    theme: parsed.theme || data.theme,
+                    currency: parsed.currency || data.currency,
+                    isDemo: false,
+                    sites: parsed.sites,
+                    expenses: parsed.expenses,
+                    incomes: Array.isArray(parsed.incomes) ? parsed.incomes : []
+                  };
+                  saveState();
+                  ui.selectedMonth = detectDefaultMonth();
+                  render();
+                  showToast(t('toastRestored'));
+                } else {
+                  showToast(t('toastInvalidFile'));
+                }
+              } catch {
+                showToast(t('toastInvalidFile'));
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+      }
+
+      // Static event bindings
+      document.getElementById('month-select').addEventListener('change', ev => { ui.selectedMonth = ev.target.value; render(); });
+      document.getElementById('currency-select').addEventListener('change', ev => { data.currency = ev.target.value; saveState(); render(); });
+      document.getElementById('lang-toggle').addEventListener('click', () => { data.lang = data.lang === 'ur' ? 'en' : 'ur'; saveState(); render(); });
+      document.getElementById('theme-toggle').addEventListener('click', () => { data.theme = data.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); });
+      document.getElementById('btn-add-expense').addEventListener('click', () => openExpenseModal());
+      document.getElementById('btn-add-income').addEventListener('click', () => openIncomeModal());
+
+      document.querySelectorAll('nav [role="tab"]').forEach(btn => {
+        btn.addEventListener('click', () => { ui.activeTab = btn.dataset.tab; render(); });
+      });
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-overlay').addEventListener('click', ev => {
+        if (ev.target.id === 'modal-overlay') closeModal();
+      });
+      document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeModal(); });
+
+      document.getElementById('btn-dismiss-banner').addEventListener('click', () => { ui.bannerDismissed = true; render(); });
+      document.getElementById('btn-clear-demo').addEventListener('click', () => {
+        openConfirmModal(t('confirmClear'), () => {
+          data.sites = []; data.expenses = []; data.incomes = []; data.isDemo = false;
+          saveState(); ui.selectedMonth = detectDefaultMonth(); render(); showToast(t('toastCleared'));
+        });
+      });
+
+      // PWA Install Prompt & Service Worker
+      window.addEventListener('beforeinstallprompt', ev => {
+        ev.preventDefault();
+        deferredInstallPrompt = ev;
+        render();
+      });
+
+      document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        render();
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
